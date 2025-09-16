@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Resource Hub - MindEase</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+    :root {
+      --bg-light: #fffacd; /* soft yellow */
+      --bg-dark: #1a1a1a;
+      --card-light: #ffffff;
+      --card-dark: #2b2b3b;
+      --text-light: #333;
+      --text-dark: #f5f5f5;
+      --primary: #4a90e2; /* blue */
+      --accent: #ffb6c1;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Poppins", sans-serif;
+      background: var(--bg-light);
+      color: var(--text-light);
+      transition: background 0.3s, color 0.3s;
+      overflow-x: hidden;
+      position: relative;
+    }
+    body.dark {
+      background: var(--bg-dark);
+      color: var(--text-dark);
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 2rem;
+      background: var(--primary);
+      color: white;
+      border-bottom-left-radius: 20px;
+      border-bottom-right-radius: 20px;
+    }
+    header h1 { margin: 0; font-size: 1.5rem; }
+    .toggles button {
+      margin-left: 0.5rem;
+      padding: 0.5rem 0.9rem;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      background: white;
+      color: var(--primary);
+      font-weight: bold;
+      transition: transform 0.2s;
+    }
+    .toggles button:hover { transform: scale(1.1); }
+
+    /* Floating paw prints */
+    .paw {
+      position: absolute;
+      width: 40px;
+      height: 40px;
+      background: url('https://i.ibb.co/4Zq6dn5/paw-icon.png') no-repeat center/contain;
+      opacity: 0.2;
+      animation: float 15s linear infinite;
+      z-index: 0;
+    }
+    @keyframes float {
+      0% { transform: translateY(100vh) translateX(0); opacity: 0.2; }
+      50% { opacity: 0.4; }
+      100% { transform: translateY(-50vh) translateX(100px); opacity: 0.2; }
+    }
+
+    /* Banner */
+    .banner {
+      background: var(--primary);
+      color: white;
+      border-radius: 20px;
+      margin: 1.5rem auto;
+      max-width: 1100px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.5rem 2rem;
+      flex-wrap: wrap;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+      z-index: 1;
+      position: relative;
+    }
+    .banner-text { max-width: 60%; }
+    .banner-text h2 { margin: 0 0 0.5rem 0; font-size: 1.8rem; }
+    .banner-text p { margin: 0; font-size: 1rem; }
+    .banner-img img { max-width: 180px; }
+
+    /* Cards */
+    .container {
+      max-width: 1100px;
+      margin: 1rem auto 3rem auto;
+      padding: 0 1rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.8rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .card {
+      background: var(--card-light);
+      padding: 2rem 1.5rem;
+      border-radius: 24px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+      transition: transform 0.3s, background 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+    body.dark .card { background: var(--card-dark); }
+    .card:hover { transform: translateY(-6px); }
+
+    .card h2 { 
+      margin-top: 0; 
+      color: var(--primary); 
+      font-size: 1.4rem; 
+      display: flex; 
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    a.resource-link {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.6rem 0.8rem;
+      margin-top: 0.7rem;
+      background: #4a90e2; /* blue accent for links */
+      color: white;
+      text-decoration: none;
+      border-radius: 12px;
+      font-weight: 600;
+      transition: transform 0.2s, background 0.3s;
+    }
+    a.resource-link:hover {
+      transform: translateX(5px);
+      background: #357ABD;
+    }
+
+    .pet-theme {
+      text-align: center;
+      font-size: 1.3rem;
+      margin: 2rem 0;
+      position: relative;
+      z-index: 1;
+    }
+     /* Sidebar container */
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 220px;
+    background: var(--primary);
+    padding-top: 60px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: width 0.3s;
+    z-index: 1000;
+  }
+  body.dark .sidebar { background: #2b2b3b; }
+
+  .sidebar.collapsed { width: 60px; }
+
+  /* Sidebar links */
+  .sidebar a {
+    padding: 12px 20px;
+    text-decoration: none;
+    font-size: 16px;
+    color: white;
+    width: 100%;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    border-radius: 12px;
+    margin-bottom: 8px;
+    transition: background 0.3s;
+  }
+  .sidebar a:hover { background: var(--accent); color: #333; }
+
+  .sidebar img.icon {
+    width: 24px;
+    height: 24px;
+    margin-right: 12px;
+  }
+
+  /* Toggle button */
+  .sidebar-toggle {
+    position: fixed;
+    top: 12px;
+    left: 220px;
+    font-size: 20px;
+    cursor: pointer;
+    background: var(--primary);
+    color: white;
+    padding: 6px 12px;
+    border-radius: 8px;
+    transition: left 0.3s;
+    z-index: 1100;
+  }
+  .sidebar.collapsed ~ .sidebar-toggle { left: 60px; }
+
+  /* Main content shift */
+  .main-content {
+    margin-left: 220px;
+    transition: margin-left 0.3s;
+  }
+  .sidebar.collapsed ~ .main-content { margin-left: 60px; }
+
+  </style>
+</head>
+<body>
+  <!-- Floating paws -->
+  <div class="paw" style="left:10%; animation-delay:0s;"></div>
+  <div class="paw" style="left:25%; animation-delay:3s;"></div>
+  <div class="paw" style="left:50%; animation-delay:6s;"></div>
+  <div class="paw" style="left:70%; animation-delay:9s;"></div>
+  <div class="paw" style="left:85%; animation-delay:12s;"></div>
+
+ <header>
+    <div class="toggles">
+      📚 Resource Hub
+      <button onclick="toggleTheme()">🌙 Dark/Light</button>
+      <button onclick="togglePet()">🐱/🐶</button>
+    </div>
+  </header> 
+  
+  <div class="banner">
+    <div class="banner-text">
+      <h2>Take a Break with Your Buddy!</h2>
+      <p>Explore multilingual guides, relaxing videos, and calming audios. Your cat 🐱 or dog 🐶 friend is here to help you unwind.</p>
+    </div>
+    <div class="banner-img">
+      <img id="bannerPet" src="cat-dog-reading.jpg" alt="Cat/Dog Reading Books"/>
+    </div>
+  </div>
+
+
+<div class="sidebar" id="sidebar">
+  <a href="home.html"><img class="icon" src="https://cdn-icons-png.flaticon.com/512/616/616408.png"> Home</a>
+  <a href="chatbot.html"><img class="icon" src="https://cdn-icons-png.flaticon.com/512/616/616430.png"> Chatbot</a>
+  <a href="appointment.html"><img class="icon" src="https://cdn-icons-png.flaticon.com/512/1250/1250615.png"> Appointments</a>
+  <a href="resource.html"><img class="icon" src="https://cdn-icons-png.flaticon.com/512/2991/2991113.png"> Resources</a>
+  <a href="peer-support.html"><img class="icon" src="https://cdn-icons-png.flaticon.com/512/2922/2922510.png"> Peer Forum</a>
+  <a href="mood-tracker.html"><img class="icon" src="https://cdn-icons-png.flaticon.com/512/616/616408.png"> Mood Tracker</a>
+  <a href="goal-tracker.html"><img class="icon" src="https://cdn-icons-png.flaticon.com/512/2991/2991113.png"> Goal Tracker</a>
+  <a href="journal.html"><img class="icon" src="https://cdn-icons-png.flaticon.com/512/2991/2991148.png">Journalling</a>
+</div>
+
+<div class="sidebar-toggle" id="sidebarToggle">☰</div>
+
+<script>
+  const sidebar = document.getElementById("sidebar");
+  const toggleBtn = document.getElementById("sidebarToggle");
+
+  toggleBtn.addEventListener('click', () => {
+    sidebar.classList.toggle('collapsed');
+  });
+</script>
+  <div class="container">
+    <div class="card">
+      <h2>🌐 Multilingual Guides</h2>
+      <a class="resource-link" href="https://www.mentalhealth.gov/get-help" target="_blank">🇬🇧 English: Coping with Stress</a>
+      <a class="resource-link" href="https://www.who.int/news-room/fact-sheets/detail/mental-health" target="_blank">🇮🇳 Hindi: मानसिक स्वास्थ्य मार्गदर्शक</a>
+      <a class="resource-link" href="https://www.who.int/news-room/fact-sheets/detail/mental-health" target="_blank">🇮🇳 Gujarati: માનસિક આરોગ્ય માર્ગદર્શિકા</a>
+      <a class="resource-link" href="https://www.who.int/news-room/fact-sheets/detail/mental-health" target="_blank">🇮🇳 Marathi: मानसिक आरोग्य मार्गदर्शक</a>
+    </div>
+
+    <div class="card">
+      <h2>🎥 Videos</h2>
+      <a class="resource-link" href="https://www.youtube.com/watch?v=O-6f5wQXSu8" target="_blank">🧘 Mindfulness & Meditation</a>
+      <a class="resource-link" href="https://www.youtube.com/watch?v=inpok4MKVLM" target="_blank">💨 Breathing Exercises</a>
+      <a class="resource-link" href="https://www.youtube.com/watch?v=ZToicYcHIOU" target="_blank">😌 Managing Anxiety</a>
+    </div>
+
+    <div class="card">
+      <h2>🎶 Relaxation Audios</h2>
+      <a class="resource-link" href="https://www.youtube.com/watch?v=1ZYbU82GVz4" target="_blank">🌙 Calm Sleep Music</a>
+      <a class="resource-link" href="https://www.youtube.com/watch?v=VaoV1PrYft4" target="_blank">🧘 Guided Meditation</a>
+      <a class="resource-link" href="https://www.youtube.com/watch?v=6p_yaNFSYao" target="_blank">💆 Stress Relief Sounds</a>
+    </div>
+  </div>
+
+  <div class="pet-theme" id="petTheme">🐱 Cat Mode</div>
+
+  <script>
+    function toggleTheme() {
+      document.body.classList.toggle("dark");
+    }
+
+    let petMode = "cat";
+    function togglePet() {
+      const petDiv = document.getElementById("petTheme");
+      const bannerPet = document.getElementById("bannerPet");
+      if (petMode === "cat") {
+        petDiv.textContent = "🐶 Dog Mode";
+        bannerPet.src = "cat-dog-reading.jpg";
+        petMode = "dog";
+      } else {
+        petDiv.textContent = "🐱 Cat Mode";
+        bannerPet.src = "cat-dog-reading.jpg";
+        petMode = "cat";
+      }
+    }
+  </script>
+</body>
+</html>

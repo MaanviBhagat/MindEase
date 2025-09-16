@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Mood & Symptom Tracking - MindEase</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+    :root {
+      --bg-light: #fffacd;
+      --bg-dark: #1a1a1a;
+      --card-light: #ffffff;
+      --card-dark: #2b2b3b;
+      --text-light: #333;
+      --text-dark: #f5f5f5;
+      --primary: #4a90e2;
+      --accent: #ffb6c1;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: var(--bg-light);
+      color: var(--text-light);
+      transition: background 0.3s, color 0.3s;
+    }
+    body.dark {
+      background: var(--bg-dark);
+      color: var(--text-dark);
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 2rem;
+      background: var(--primary);
+      color: white;
+      border-bottom-left-radius: 20px;
+      border-bottom-right-radius: 20px;
+    }
+    header h1 { margin: 0; font-size: 1.5rem; }
+    .toggles button {
+      margin-left: 0.5rem;
+      padding: 0.5rem 0.9rem;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      background: white;
+      color: var(--primary);
+      font-weight: bold;
+      transition: transform 0.2s;
+    }
+    .toggles button:hover { transform: scale(1.1); }
+
+    .banner {
+      max-width: 1100px;
+      margin: 1.5rem auto;
+      background: var(--primary);
+      color: white;
+      border-radius: 20px;
+      padding: 1.5rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+    }
+    .banner img { max-width: 120px; }
+
+    .pet-theme {
+      text-align: center;
+      font-size: 1.2rem;
+      margin: 1rem 0;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 1rem auto 3rem auto;
+      padding: 0 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: var(--card-light);
+      padding: 1.8rem 1.5rem;
+      border-radius: 20px;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    body.dark .card { background: var(--card-dark); }
+    .card:hover { transform: translateY(-5px) scale(1.01); box-shadow: 0 10px 20px rgba(0,0,0,0.2); }
+
+    .mood-buttons button, .symptom-buttons button {
+      margin: 5px;
+      padding: 0.6rem 1rem;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.2s, background 0.3s;
+      font-weight: 600;
+    }
+    .mood-buttons button { background: #ffdd57; }
+    .symptom-buttons button { background: #ffb6c1; }
+
+    .mood-buttons button:hover, .symptom-buttons button:hover { transform: scale(1.1); }
+
+    .log-section {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      margin-top: 1rem;
+    }
+
+    .log-section button {
+      align-self: flex-start;
+      padding: 0.6rem 1rem;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.2s, background 0.3s;
+      font-weight: bold;
+    }
+    .log-section button:hover { transform: scale(1.05); background: #357ABD; }
+
+    .log-display {
+      margin-top: 1rem;
+      padding: 1rem;
+      border-radius: 12px;
+      background: var(--card-light);
+      box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+    }
+    body.dark .log-display { background: var(--card-dark); }
+
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Mood & Symptom Tracker</h1>
+  <div class="toggles">
+    <button onclick="toggleTheme()">🌙 Dark/Light</button>
+    <button onclick="togglePet()">🐱/🐶</button>
+  </div>
+</header>
+
+<div class="banner">
+  <div>
+    <h2>Check in with Yourself</h2>
+    <p>Log your moods and symptoms daily. Your buddy is here to keep you company!</p>
+  </div>
+  <img id="bannerPet" src="cat-dog-reading.jpg" alt="Cat/Dog"/>
+</div>
+<style>
+  /* Sidebar container */
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 220px;
+    background: var(--primary);
+    padding-top: 60px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: width 0.3s;
+    z-index: 1000;
+  }
+  body.dark .sidebar { background: #2b2b3b; }
+
+  .sidebar.collapsed { width: 60px; }
+
+  /* Sidebar links */
+  .sidebar a {
+    padding: 12px 20px;
+    text-decoration: none;
+    font-size: 16px;
+    color: white;
+    width: 100%;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    border-radius: 12px;
+    margin-bottom: 8px;
+    transition: background 0.3s;
+  }
+  .sidebar a:hover { background: var(--accent); color: #333; }
+
+  .sidebar img.icon {
+    width: 24px;
+    height: 24px;
+    margin-right: 12px;
+  }
+
+  /* Toggle button */
+  .sidebar-toggle {
+    position: fixed;
+    top: 12px;
+    left: 220px;
+    font-size: 20px;
+    cursor: pointer;
+    background: var(--primary);
+    color: white;
+    padding: 6px 12px;
+    border-radius: 8px;
+    transition: left 0.3s;
+    z-index: 1100;
+  }
+  .sidebar.collapsed ~ .sidebar-toggle { left: 60px; }
+
+  /* Main content shift */
+  .main-content {
+    margin-left: 220px;
+    transition: margin-left 0.3s;
+  }
+  .sidebar.collapsed ~ .main-content { margin-left: 60px; }
+</style>
+
+<div class="sidebar" id="sidebar">
+  <a href="home.html"><img class="icon" src="https://cdn-icons-png.flaticon.com/512/616/616408.png"> Home</a>
+  <a href="chatbot.html"><img class="icon" src="https://cdn-icons-png.flaticon.com/512/616/616430.png"> Chatbot</a>
+  <a href="appointment.html"><img class="icon" src="https://cdn-icons-png.flaticon.com/512/1250/1250615.png"> Appointments</a>
+  <a href="resource.html"><img class="icon" src="https://cdn-icons-png.flaticon.com/512/2991/2991113.png"> Resources</a>
+  <a href="peer-support.html"><img class="icon" src="https://cdn-icons-png.flaticon.com/512/2922/2922510.png"> Peer Forum</a>
+  <a href="mood-tracker.html"><img class="icon" src="https://cdn-icons-png.flaticon.com/512/616/616408.png"> Mood Tracker</a>
+  <a href="goal-tracker.html"><img class="icon" src="https://cdn-icons-png.flaticon.com/512/2991/2991113.png"> Goal Tracker</a>
+  <a href="journal.html"><img class="icon" src="https://cdn-icons-png.flaticon.com/512/2991/2991148.png">Journalling</a>
+</div>
+
+<div class="sidebar-toggle" id="sidebarToggle">☰</div>
+
+<script>
+  const sidebar = document.getElementById("sidebar");
+  const toggleBtn = document.getElementById("sidebarToggle");
+
+  toggleBtn.addEventListener('click', () => {
+    sidebar.classList.toggle('collapsed');
+  });
+</script>
+
+<div class="pet-theme" id="petTheme">🐱 Cat Mode</div>
+
+<div class="container">
+  <div class="card">
+    <h2>How are you feeling today?</h2>
+    <div class="mood-buttons">
+      <button onclick="selectMood('😊 Happy')">😊 Happy</button>
+      <button onclick="selectMood('😔 Sad')">😔 Sad</button>
+      <button onclick="selectMood('😡 Angry')">😡 Angry</button>
+      <button onclick="selectMood('😌 Calm')">😌 Calm</button>
+      <button onclick="selectMood('😐 Numb')">😐 Numb</button>
+      <button onclick="selectMood('😱 Anxious')">😱 Anxious</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Any symptoms or feelings to note?</h2>
+    <div class="symptom-buttons">
+      <button onclick="selectSymptom('Tired')">Tired</button>
+      <button onclick="selectSymptom('Headache')">Headache</button>
+      <button onclick="selectSymptom('Stressed')">Stressed</button>
+      <button onclick="selectSymptom('Low energy')">Low energy</button>
+      <button onclick="selectSymptom('Restless')">Restless</button>
+    </div>
+  </div>
+
+  <div class="card log-section">
+    <button onclick="logEntry()">Log My Mood & Symptoms</button>
+    <div class="log-display" id="logDisplay">
+      <h3>Recent Logs:</h3>
+      <ul id="logList"></ul>
+    </div>
+  </div>
+</div>
+
+<script>
+  let dark = false;
+  let petMode = 'cat';
+  let selectedMood = '';
+  let selectedSymptoms = [];
+
+  function toggleTheme() {
+    document.body.classList.toggle('dark');
+  }
+
+  function togglePet() {
+    const petDiv = document.getElementById("petTheme");
+    const bannerPet = document.getElementById("bannerPet");
+    if (petMode === "cat") {
+      petDiv.textContent = "🐶 Dog Mode";
+      bannerPet.src = "cat-dog-reading.jpg";
+      petMode = "dog";
+    } else {
+      petDiv.textContent = "🐱 Cat Mode";
+      bannerPet.src = "cat-dog-reading.jpg";
+      petMode = "cat";
+    }
+  }
+
+  function selectMood(mood) {
+    selectedMood = mood;
+    alert(`Mood selected: ${mood}`);
+  }
+
+  function selectSymptom(symptom) {
+    if(!selectedSymptoms.includes(symptom)) selectedSymptoms.push(symptom);
+    alert(`Symptoms selected: ${selectedSymptoms.join(', ')}`);
+  }
+
+  function logEntry() {
+    if (!selectedMood && selectedSymptoms.length === 0) {
+      alert("Please select a mood or symptom first!");
+      return;
+    }
+
+    const logList = document.getElementById("logList");
+    const li = document.createElement("li");
+    li.textContent = `Mood: ${selectedMood || 'N/A'}, Symptoms: ${selectedSymptoms.join(', ') || 'None'}`;
+    logList.prepend(li);
+
+    // Reset selections
+    selectedMood = '';
+    selectedSymptoms = [];
+  }
+</script>
+
+</body>
+</html>

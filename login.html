@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MindEase — Login</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body, html { height:100%; font-family: 'Inter', sans-serif; transition: background 0.4s, color 0.4s; }
+
+    :root {
+      --primary: #6C63FF;
+      --secondary: #FFB6C1;
+      --bg: #fffacd; /* Lemon chiffon (lighter than lemon yellow) */
+      --white: #ffffff;
+      --gray-dark: #333;
+      --gray-light: #aaa;
+      --input-bg: #ffffff;
+      --shadow: rgba(0,0,0,0.1);
+    }
+
+    body.dark {
+      --bg: #ffffe0; /* Light yellow for dark mode background */
+      --white: #2b2b2b;
+      --gray-dark: #eaeaea;
+      --gray-light: #888;
+      --input-bg: #3b3b3b;
+      --shadow: rgba(0,0,0,0.6);
+    }
+
+    body {
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .login-wrapper {
+      width: 380px;
+      background: var(--white);
+      border-radius: 16px;
+      box-shadow: 0 10px 30px var(--shadow);
+      padding: 40px 32px;
+      position: relative;
+      overflow: hidden;
+      transition: background 0.4s, box-shadow 0.4s;
+    }
+
+    .logo {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .logo img {
+      width: 80px;
+      height: 80px;
+    }
+    .logo h1 {
+      font-size: 28px;
+      color: var(--primary);
+      margin-top: 12px;
+      font-weight: 600;
+    }
+
+    .login-form {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .login-form input {
+      padding: 12px 16px;
+      font-size: 16px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      background: var(--input-bg);
+      color: var(--gray-dark);
+      transition: border-color 0.3s, box-shadow 0.3s, background 0.4s;
+    }
+    .login-form input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(108,99,255,0.3);
+      outline: none;
+    }
+
+    .login-form button {
+      padding: 12px;
+      font-size: 16px;
+      color: #fff;
+      background: var(--primary);
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.2s;
+    }
+    .login-form button:hover {
+      background: #594bdb;
+      transform: translateY(-2px);
+    }
+
+    .signup {
+      text-align: center;
+      margin-top: 16px;
+    }
+    .signup a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .pet-decoration {
+      position: absolute;
+      bottom: -20px;
+      right: -20px;
+      opacity: 0.8;
+      width: 120px;
+      pointer-events: none;
+      transition: opacity 0.4s;
+    }
+
+    .toggle-controls {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      display: flex;
+      gap: 8px;
+    }
+    .toggle-controls button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    .toggle-controls button:hover {
+      background: #594bdb;
+    }
+
+    @media(max-width: 420px) {
+      .login-wrapper {
+        width: 90%;
+        padding: 32px 24px;
+      }
+      .pet-decoration {
+        width: 80px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="login-wrapper">
+    <div class="toggle-controls">
+      <button id="theme-toggle">🌙</button>
+      <button id="pet-toggle">🐶/🐱</button>
+    </div>
+
+    <div class="logo">
+      <img id="pet-icon" src="https://cdn-icons-png.flaticon.com/512/616/616408.png" alt="Pet Icon"/>
+      <h1>MindEase</h1>
+    </div>
+
+    <form class="login-form" id="loginForm">
+      <input type="email" placeholder="Email" required autocomplete="username"/>
+      <input type="password" placeholder="Password" required autocomplete="current-password"/>
+      <button type="submit">Log In</button>
+    </form>
+
+    <div class="signup">
+      <span>Don’t have an account? <a href="#">Sign Up</a></span>
+    </div>
+
+    <img id="pet-decoration" src="https://cdn-icons-png.flaticon.com/512/616/616408.png" alt="Cute Dog Decoration" class="pet-decoration"/>
+  </div>
+
+  <script>
+    const themeBtn = document.getElementById('theme-toggle');
+    const petBtn = document.getElementById('pet-toggle');
+    const body = document.body;
+    const petIcon = document.getElementById('pet-icon');
+    const petDecoration = document.getElementById('pet-decoration');
+    const loginForm = document.getElementById('loginForm');
+
+    let dark = false;
+    let isDog = true;
+
+    themeBtn.addEventListener('click', () => {
+      dark = !dark;
+      body.classList.toggle('dark', dark);
+      themeBtn.textContent = dark ? '☀️' : '🌙';
+    });
+
+    petBtn.addEventListener('click', () => {
+      isDog = !isDog;
+      if(isDog) {
+        petIcon.src = "https://cdn-icons-png.flaticon.com/512/616/616408.png";
+        petDecoration.src = "https://cdn-icons-png.flaticon.com/512/616/616408.png";
+      } else {
+        petIcon.src = "https://cdn-icons-png.flaticon.com/512/616/616430.png";
+        petDecoration.src = "https://cdn-icons-png.flaticon.com/512/616/616430.png";
+      }
+    });
+
+    // Redirect to home.html on login submit
+    loginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      window.location.href = "home.html";
+    });
+  </script>
+</body>
+</html>
